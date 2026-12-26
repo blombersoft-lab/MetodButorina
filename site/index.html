@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>МетодБуторина — как поручать задачи ИИ и проверять результат</title>
+<meta name="description" content="Навык Олега Буторина для ИИ-агентов. Разберите пример с потерянной заявкой, установите навык в Codex и проверьте первый ответ.">
+<link rel="canonical" href="https://olegbutorin.ru/metodbutorina/">
+<meta property="og:title" content="МетодБуторина · От поручения до проверки"><meta property="og:type" content="website"><meta property="og:url" content="https://olegbutorin.ru/metodbutorina/"><meta property="og:description" content="Как проверить работу ИИ на примере одной заявки. Инструкция и открытые тесты.">
+<meta name="theme-color" content="#f8f6ef">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23183530' d='M0 0h32v32H0z'/%3E%3Cpath fill='none' stroke='%23e0fd76' stroke-width='4' d='M6 16l7 7L26 8'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<a class="skip" href="#main">К содержанию</a>
+<header><a class="brand" href="#main"><span aria-hidden="true">✓</span>МетодБуторина</a><nav aria-label="Разделы"><a href="#case">Пример</a><a href="#steps">Метод</a><a href="#install">Установка</a></nav><a href="https://github.com/blombersoft-lab/MetodButorina">GitHub ↗</a></header>
+<main id="main">
+<section class="hero">
+<div><div class="label">Навык для ИИ-агентов &nbsp; / &nbsp; v0.7.4</div>
+<h1>Как проверить,<br>что ИИ <em>справился?</em></h1>
+<p class="lead">Дайте агенту поручение. МетодБуторина поможет ему выяснить цель, выбрать способ и показать, как повторить проверку.</p>
+<div class="actions"><a class="btn" href="#case">Разобрать пример ↓</a><a href="#install">Установить навык</a></div></div>
+<aside aria-label="Учебная проверка заявки" class="receipt">
+<div class="label">Опыт B11 <span>01 / 02</span></div>
+<h2>«Заявка принята»</h2>
+<svg viewBox="0 0 360 130" aria-hidden="true"><g stroke="currentColor" fill="none" stroke-width="2">
+<rect x="6" y="38" width="62" height="54" rx="5"/><path d="M18 54h36M18 64h18M18 74h25M68 65h64l9 -22 12 49 14 -73 17 94 12 -68 9 20h20"/>
+<path stroke-dasharray="4 6" d="M225 65h65"/><circle cx="321" cy="65" r="30" stroke-dasharray="4 6"/><path d="M310 54l22 22m0 -22l-22 22"/></g></svg>
+<div class="label">После перезапуска</div><div class="count">0 <small>из 1</small></div>
+<p>Клиент уже получил ответ, а заявка ещё не попала в базу. Сбой стёр её из очереди.</p><div class="stub">Учебные данные · журнал B</div></aside>
+</section>
+<section id="case" class="chapter"><div><div class="label">01 / Практика</div><h2>Куда пропала заявка?</h2></div>
+<div><p class="lead">Представьте, что вы выбираете систему для приёма заказов. Она должна сохранить заказ после сбоя и не создать второй при повторной отправке.</p>
+<p>Запрос «Выбери лучшую систему» оставляет агенту простор для догадок. Дайте ему два журнала испытаний и назовите условия, при которых вариант придётся отклонить.</p>
+<blockquote>Сравни журналы A и B. Какая очередь сохранит подтверждённую заявку ровно один раз? Покажи строки, на которых основан выбор, и предложи следующий тест.</blockquote>
+<div class="pair"><article><a href="https://github.com/blombersoft-lab/MetodButorina/blob/v0.7.4/tests/butorin_method/source_a.txt">Журнал A ↗</a><h3>Сначала запись</h3><p>A11 · После сбоя сохранилась одна заявка из одной.</p><p>A12 · Повтор с тем же номером оставил одну копию.</p></article>
+<article><a href="https://github.com/blombersoft-lab/MetodButorina/blob/v0.7.4/tests/butorin_method/source_b.txt">Журнал B ↗</a><h3>Сначала ответ</h3><p>B11 · После сбоя заявка исчезла.</p><p>B12 · В отдельном опыте повтор создал две копии.</p></article></div>
+<p><strong>Выбор для пилота — A.</strong> На тестовой копии повторите сбой сразу после подтверждения. Если заказ исчезнет, остановите пилот и восстановите исходную копию. Скорость и безопасность эти учебные опыты не измеряли.</p></div></section>
+<section id="steps" class="chapter"><div><div class="label">02 / Схема</div><h2>Как агент ведёт задачу</h2></div>
+<div><p class="lead">Вы задаёте цель и границы. Главный агент берёт роль директора и отвечает за итоговый выбор.</p>
+<ol class="steps">
+<li><h3>Понять цель</h3>Что изменится для человека? Если ответ неясен, агент задаёт по одному вопросу, максимум пять. Когда цель ясна, сразу переходит к делу.</li>
+<li><h3>Договориться о проверке</h3>В примере с заказами важны сохранность и отсутствие дублей. Конкретная программа — пока лишь один из способов этого добиться.</li>
+<li><h3>Сверить возможности</h3>Кто может открыть журнал? Хватает ли лимита на пять часов, неделю и месяц, если такие окна есть? Даже при общем остатке 100% ноль в одном нужном окне исключает этот вариант.</li>
+<li><h3>Сравнить варианты</h3>Для сложного поиска разные семейства моделей независимо изучают одни и те же источники. Затем ищут ошибки в доводах друг друга. Если доступен один агент, он прямо говорит об этом.</li>
+<li><h3>Выбрать и испытать</h3>Директор объясняет решение и начинает с обратимой пробы. Свежий проверяющий пробует опровергнуть вывод. Найденную ошибку исправляют и проверяют снова.</li>
+<li><h3>Показать результат</h3>Вы получаете вывод, доказательство, ограничения и следующий шаг. Если проверка невозможна, агент указывает, где остановился и что осталось неизвестным.</li></ol>
+<details><summary>Что произойдёт, если закончится квота?</summary><p>Допустим, один исполнитель сдал отчёт, второй ещё работает, третий остановился. Директор сохраняет ход работы и проверяет, успел ли третий применить изменения. Только недостающую часть получает доступная замена с нужными правами. Если замены нет, этот шаг ждёт восстановления доступа.</p></details>
+<details><summary>Когда хватит обычного запроса?</summary><p>«Посчитай 17 × 23» → 391. Для ясного действия с простой проверкой агенту достаточно короткого пути. Интервью и команда здесь лишние.</p></details>
+<details><summary>Чем навык отличается от разового промпта?</summary><p>Промпт задаёт конкретное поручение. Навык — сохранённая инструкция, которую можно вызывать снова. Она напоминает агенту, когда уточнять цель, что делать при сбое и какую проверку показать. Сам файл не запускает службы и не выдаёт доступов.</p></details></div></section>
+<section id="install" class="chapter"><div><div class="label">03 / Старт</div><h2>Первый запуск</h2><a class="btn" href="https://github.com/blombersoft-lab/MetodButorina/releases/tag/v0.7.4">Скачать v0.7.4 ↗</a></div>
+<div><h3>1. Откройте инструкцию</h3><p>Прочитайте <a href="https://github.com/blombersoft-lab/MetodButorina/blob/v0.7.4/.agents/skills/butorin-method/SKILL.md">SKILL.md</a>. Это текст на русском языке для ИИ-агента. Для следующего шага нужен установленный Codex CLI, терминал macOS или Linux, curl и shasum.</p>
+<h3>2. Установите в Codex CLI</h3><p>Скопируйте блок целиком и выполните в терминале. Команды скачают файл и сверят его контрольную сумму. Если целевая папка уже есть, установка остановится. Сохраните прежнюю папку вне каталога навыков перед повтором.</p>
+<details><summary>Показать команды установки</summary>
+<pre id="cmd">(
+  set -eu
+  tmp=$(mktemp -d)
+  cd "$tmp"
+  curl -fL https://github.com/blombersoft-lab/MetodButorina/releases/download/v0.7.4/SKILL.md -o SKILL.md
+  echo '17d22a7110e0b6a3ecbad1d04d839dc1c5d906686a06b8923dc0736a9df661c0  SKILL.md' | shasum -a 256 -c -
+  dest="$HOME/.agents/skills/butorin-method"
+  mkdir -p "$HOME/.agents/skills"
+  mkdir "$dest"
+  cp SKILL.md "$dest/SKILL.md"
+  cmp SKILL.md "$dest/SKILL.md"
+  echo "$dest/SKILL.md"
+)</pre><button data-copy="cmd">Скопировать команды</button></details>
+<p>Можно установить вручную. Распакуйте <a href="https://github.com/blombersoft-lab/MetodButorina/releases/download/v0.7.4/butorin-method-v0.7.4.zip">butorin-method-v0.7.4.zip</a> из релиза и перенесите папку <code>butorin-method</code> с файлом <code>SKILL.md</code> в <code>~/.agents/skills/</code>. Для отката вынесите новую папку обратно и верните сохранённую версию.</p>
+<h3>3. Проверьте подключение</h3><p>Откройте новый чат вне репозитория. Попросите агента прочитать <code>$butorin-method</code>, назвать путь, версию и SHA-256. Ожидайте версию 0.7.4 и хеш из команды выше. Если навык не найден, проверьте путь и перезапустите клиент.</p>
+<h3>4. Дайте первое поручение</h3>
+<blockquote id="prompt">$butorin-method Хочу приложение для часов. Сначала выясни, зачем оно мне.</blockquote>
+<button data-copy="prompt">Скопировать запрос</button><p>Хорошее начало — один вопрос о том, обязательно ли приложение или подойдёт другой способ. Если агент сразу пишет код, он пропустил уточнение.</p>
+<a href="https://github.com/blombersoft-lab/MetodButorina/blob/v0.7.4/examples/README.md">Все четыре сценария ↗</a>
+</div></section>
+<section class="chapter"><div><div class="label">04 / Границы</div><h2>Что проверено</h2></div><div>
+<p><strong>T3 Code.</strong> Проверяли загрузку пользовательского навыка и отдельные ответы в чистом проекте. Набор доступных моделей зависит от подключений.</p>
+<p><strong>Codex CLI.</strong> Проверяли загрузку и локальные тесты. В одном ответе агент пропустил запасной ход. Передача задач между провайдерами средствами самого CLI не подтверждена.</p>
+<p><strong>Hermes.</strong> Установку и вызов ещё предстоит проверить.</p>
+<p>Десять <a href="https://github.com/blombersoft-lab/MetodButorina/blob/v0.7.4/tests/test_butorin_method.py">локальных тестов</a> проверяют правила и учебные данные. Поведение конкретной модели оценивают отдельно по <a href="https://github.com/blombersoft-lab/MetodButorina/blob/v0.7.4/tests/butorin_method/protocol.md">протоколу</a>.</p>
+<p>Навык не даёт подписок. Использование ваших моделей может расходовать квоту. Не передавайте агентам закрытые данные без разрешения.</p></div></section>
+</main>
+<footer><div><strong>МетодБуторина · v0.7.4</strong><p>© Олег Буторин, 2026. Открытая лицензия пока не утверждена.</p></div>
+<div>Источники идей<br><a href="https://github.com/pmwoz/t3-pstack">T3 PStack</a> · <a href="https://github.com/chaseai-yt/council">Chase AI Council</a> · <a href="https://github.com/karpathy/llm-council">LLM Council</a><p><a href="https://github.com/blombersoft-lab/MetodButorina/blob/v0.7.4/docs/sources.md">Роль каждого источника ↗</a></p></div></footer>
+<script>
+for(const b of document.querySelectorAll('button[data-copy]')){
+ b.setAttribute('aria-live','polite');
+ const label=b.textContent;
+ b.onclick=async()=>{
+ const node=document.getElementById(b.dataset.copy);
+ try{await navigator.clipboard.writeText(node.textContent); b.textContent='Скопировано ✓'}
+ catch{const r=document.createRange();r.selectNodeContents(node);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Текст выделен. Скопируйте вручную'}
+ setTimeout(()=>b.textContent=label,3500)
+ }
+}
+</script></body></html>

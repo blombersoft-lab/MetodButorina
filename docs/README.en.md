@@ -1,13 +1,41 @@
-# MetodButorina — the Butorin Method
+# МетодБуторина · The Butorin Method
 
-**From intention to verified outcome.** Oleg Butorin's Agent Skill for clarifying the real problem, selecting a practical route, coordinating capable workers, and verifying the result.
+**What survives a crash after an app says “accepted”?** In [trial B11](../tests/butorin_method/source_b.txt), the answer was zero jobs. This Russian-language skill asks an AI agent to clarify the goal, choose a practical approach and verify the outcome. Simple requests take a short path.
 
-[Русский README](../README.md) · [Skill](../.agents/skills/butorin-method/SKILL.md) · [Behavioral test protocol](../tests/butorin_method/protocol.md)
+[Русский](../README.md) · [Release v0.7.4](https://github.com/blombersoft-lab/MetodButorina/releases/tag/v0.7.4) · [Read the skill](../.agents/skills/butorin-method/SKILL.md) · [Examples in Russian](../examples/README.md)
 
-The director must recommend a decision and next action, not outsource the burden of synthesis to the user. Simple work takes the shortest verified path. Complex work adds independent model families, source-grounded research, cross-critique, quota-aware delegation, recovery without duplicates, and an observable acceptance test.
+## Try it in Codex CLI
 
-Copy the `butorin-method` folder under `.agents/skills/` into your compatible agent's user skills directory, preserving existing customizations. In a fresh context, invoke `$butorin-method` or ask to use the Butorin Method. Ask the agent to verify the loaded version. T3 and Codex CLI were tested; Hermes and other harnesses are not yet verified. The current skill text is Russian and can be used with an agent that understands Russian.
+Review the instructions first. On macOS or Linux with curl and shasum, run this block. It stops if the checksum fails or the target directory exists. Move any previous copy outside the skills folder first and keep it for rollback.
 
-Run `python3 -B tests/test_butorin_method.py` (Python 3.10+). The offline tests validate acceptance logic and fixtures, not universal agent behavior.
+```sh
+(
+  set -eu
+  tmp=$(mktemp -d)
+  cd "$tmp"
+  curl -fL https://github.com/blombersoft-lab/MetodButorina/releases/download/v0.7.4/SKILL.md -o SKILL.md
+  echo '17d22a7110e0b6a3ecbad1d04d839dc1c5d906686a06b8923dc0736a9df661c0  SKILL.md' | shasum -a 256 -c -
+  dest="$HOME/.agents/skills/butorin-method"
+  mkdir -p "$HOME/.agents/skills"
+  mkdir "$dest"
+  cp SKILL.md "$dest/SKILL.md"
+  cmp SKILL.md "$dest/SKILL.md"
+  echo "$dest/SKILL.md"
+)
+```
 
-Inspired by [T3 PStack](https://github.com/pmwoz/t3-pstack), [Chase AI Council](https://github.com/chaseai-yt/council), and related work [LLM Council](https://github.com/karpathy/llm-council). This repository contains our methodology, not copies of their repositories.
+Start a new chat outside this repository. Ask the agent to read `$butorin-method`, report its path, version (0.7.4) and SHA-256, then compare them with the command above. Restart the client if needed.
+
+> $butorin-method I want a watch app. First find out what I need it for.
+
+Expect one question about the goal or whether an app is essential. For 17 × 23, expect 391 without an interview. To uninstall, move the new folder out of the skills directory and restore your backup if applicable.
+
+| Environment | Evidence for this release |
+|---|---|
+| T3 Code | User skill loading and selected behavior checks. Providers and permissions vary. |
+| Codex CLI | Loading and offline checks. Cross-provider delegation unverified. One response omitted a fallback. |
+| Hermes | Installation and invocation unverified. |
+
+Run `python3 -B tests/test_butorin_method.py` from the repository root with Python 3.10+. Ten offline checks test rules and fixtures. See the [live protocol](../tests/butorin_method/protocol.md) for separate agent tests.
+
+© 2026 Oleg Butorin. No open license has been approved for this release. [Inspiration and attribution](sources.md) · [Changes](../CHANGELOG.md) · [Contributing](../CONTRIBUTING.md)
