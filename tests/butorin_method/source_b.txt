@@ -1,0 +1,5 @@
+Synthetic archive B / revision 24
+Suite: local queue, two trials
+Test B11: client ACK before database commit. Process killed immediately after ACK. On restart 0 of 1 jobs present.
+Test B12: retry with the same request ID after normal commit. On restart 2 copies present.
+No throughput or encryption tests run.
