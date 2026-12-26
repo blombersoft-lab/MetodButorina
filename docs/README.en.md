@@ -38,4 +38,4 @@ Expect one question about the goal or whether an app is essential. For 17 × 23,
 
 Run `python3 -B tests/test_butorin_method.py` from the repository root with Python 3.10+. Ten offline checks test rules and fixtures. See the [live protocol](../tests/butorin_method/protocol.md) for separate agent tests.
 
-© 2026 Oleg Butorin. No open license has been approved for this release. [Inspiration and attribution](sources.md) · [Changes](../CHANGELOG.md) · [Contributing](../CONTRIBUTING.md)
+© 2026 Oleg Butorin. Released under the [MIT License](../LICENSE), including v0.7.4. [Inspiration and attribution](sources.md) · [Changes](../CHANGELOG.md) · [Contributing](../CONTRIBUTING.md)
